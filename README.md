@@ -1,8 +1,12 @@
-# FastAPI
+# FastApi
 
-Run virtual environment after enter into **fastapi** folder, here all the dependencies of fastapi.
+Create a virtual environment after enter into **FastApi** folder.(linux)
 
-    .\.venv\Scripts\activate
+    python3 -m venv venv
+
+Run the virtual environment
+
+    source venv/bin/activate
 
 ## For install all the dependecies for this applications
 
@@ -11,3 +15,7 @@ Run virtual environment after enter into **fastapi** folder, here all the depend
 ## run fastapi
 
     uvicorn main:app --reload
+
+# NestJs
+
+

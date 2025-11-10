@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  bots      Bot[]
+  createdAt DateTime @default(now())
+}
+
+model Bot {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId   String   @db.Uuid
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name          String
+  modelProvider String
+  modelName     String
+  temperature   Float    @default(0.0)
+  documents     Document[]
+  sessions      ChatSession[]
+  createdAt     DateTime @default(now())
+}
+
+model Document {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  botId      String   @db.Uuid
+  bot        Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  filename   String
+  mimeType   String?
+  status     String   @default("uploaded")
+  chunkCount Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ChatSession {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  botId        String   @db.Uuid
+  bot          Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId       String?
+  messages     Message[]
+  createdAt    DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+}
+
+model Message {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId  String   @db.Uuid
+  session    ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role       String
+  content    String
+  tokensUsed Int      @default(0)
+  meta       Json?
+  createdAt  DateTime @default(now())
+}
+
+model LLMUsage {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  botId            String?  @db.Uuid
+  sessionId        String?  @db.Uuid
+  modelProvider    String
+  modelName        String
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  totalTokens      Int      @default(0)
+  cost             Float?
+  createdAt        DateTime @default(now())
+}
